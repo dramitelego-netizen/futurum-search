@@ -2471,12 +2471,35 @@ a.ttl-mark-link:hover {
 
 /* Один столбик сведений: высота по контенту, скролл у .ttl-detail-meta */
 .ttl-info {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   max-width: 100%;
   overflow: visible;
   border-top: 1px solid var(--line);
+}
+
+/* «Ещё сведения»: на широком/mobile E секции всегда видны; узкий ПК-гид прячет за тоггл */
+.ttl-info-more-check {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ttl-info-more-sum {
+  display: none;
+}
+
+.ttl-info-extra {
+  display: contents;
 }
 
 /* по умолчанию подпись сверху — в узком превью текст не сжимается в столбик */
@@ -4049,8 +4072,8 @@ body.guide-req-peek-open {
   body.guide-page:not(.guide-layout-mobile) .preview {
     height: auto !important;
     min-height: 0 !important;
-    max-height: min(34dvh, 18rem) !important;
-    padding: 0.4rem 0.5rem !important;
+    max-height: min(28dvh, 14rem) !important;
+    padding: 0.28rem 0.42rem !important;
     border-radius: 12px;
     overflow-x: hidden;
     overflow-y: auto;
@@ -4060,12 +4083,209 @@ body.guide-req-peek-open {
   }
 
   body.guide-page:not(.guide-layout-mobile) .preview:has(.preview-empty) {
-    max-height: 4.25rem !important;
+    max-height: 3.6rem !important;
     overflow: hidden;
   }
 
   body.guide-page:not(.guide-layout-mobile) .ttl-detail {
     min-height: 0;
+    gap: 0.16rem;
+  }
+
+  /*
+    Узкий ПК-гид: плотная шапка — миниатюра слева, имя/статы справа.
+    Не высота-кап героя, а другая раскладка. Mobile-E не трогаем.
+  */
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    grid-template-areas:
+      "thumb info"
+      "bar bar";
+    gap: 0.22rem 0.45rem;
+    align-items: start;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .ttl-look-wrap,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors .ttl-look-wrap {
+    display: contents;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look > .ttl-zoom-btn,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .ttl-look-wrap:not(.ttl-look-variants) > .ttl-zoom-btn,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .ttl-look-stage,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors .ttl-look-stage {
+    grid-area: thumb;
+    width: 4.6rem;
+    max-width: 4.6rem;
+    flex: none;
+    align-self: start;
+    justify-self: start;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-aside,
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-head {
+    grid-area: info;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-bar {
+    grid-area: bar;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-stats,
+  body.guide-page:not(.guide-layout-mobile) .ttl-info {
+    font-size: 0.72rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info {
+    border-top-width: 1px;
+    padding-top: 0.12rem;
+    gap: 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-sec {
+    margin-top: 0;
+    padding: 0.1rem 0;
+    gap: 0.04rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-text {
+    font-size: 0.74rem;
+    line-height: 1.28;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-body {
+    gap: 0.1rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-src {
+    gap: 0.12rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-src-current {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.74rem;
+    line-height: 1.28;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info:has(.ttl-info-more-check:checked) .ttl-src-current {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-source .ttl-info-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info:has(.ttl-info-more-check:checked) .ttl-info-source .ttl-info-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-src-more {
+    font-size: 0.64rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-src-row {
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    padding: 0.1rem 0.22rem;
+    gap: 0.1rem 0.28rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-facts {
+    gap: 0.04rem 0.45rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-facts dt {
+    font-size: 0.46rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-facts dd {
+    font-size: 0.74rem;
+    line-height: 1.15;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-cost-inline {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-wiki {
+    margin-top: 0.22rem;
+    font-size: 0.72rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-sum {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin: 0.12rem 0 0.04rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-close {
+    display: none;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-check:checked ~ .ttl-info-more-sum .ttl-info-more-open {
+    display: none;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-check:checked ~ .ttl-info-more-sum .ttl-info-more-close {
+    display: inline;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-extra {
+    display: none;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-check:checked ~ .ttl-info-extra {
+    display: contents;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-sum:hover {
+    filter: brightness(1.08);
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-info-more-sum:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   body.guide-page:not(.guide-layout-mobile) .results-panel {
@@ -4173,17 +4393,124 @@ body.guide-req-peek-open {
   }
 
   body.guide-page:not(.guide-layout-mobile) .ttl-look-stage {
+    height: 4.6rem !important;
     min-height: 0 !important;
-    max-height: min(18dvh, 9rem) !important;
+    max-height: 4.6rem !important;
+    width: 4.6rem !important;
+    padding: 0.12rem;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look > .ttl-zoom-btn,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .ttl-look-wrap:not(.ttl-look-variants) > .ttl-zoom-btn {
+    width: 4.6rem !important;
+    max-width: 4.6rem !important;
+    height: 4.6rem;
+    justify-items: stretch;
+    align-content: stretch;
+    gap: 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-stage .ttl-zoom-btn,
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-variants .ttl-zoom-btn {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    place-items: center;
+    gap: 0;
   }
 
   body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .wiki-look-img,
-  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors .wiki-look-img {
-    max-height: min(16dvh, 8rem) !important;
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors .wiki-look-img,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .wiki-look-img.is-wide,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look-colors .wiki-look-img.is-wide,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .ttl-detail-img,
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .wiki-detail-img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 8px;
+    margin: 0;
   }
 
-  body.guide-page:not(.guide-layout-mobile) .ttl-detail-top.has-look .wiki-look-img.is-wide {
-    max-height: min(12dvh, 6.5rem) !important;
+  body.guide-page:not(.guide-layout-mobile) .ttl-zoom-hint {
+    display: none;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-caption {
+    display: none;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-tools {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-gender-toggle {
+    min-width: 0;
+    width: min(100%, 10.5rem);
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-gender-btn {
+    min-height: 1.55rem;
+    padding: 0.16rem 0.4rem;
+    font-size: 0.62rem;
+    gap: 0.22rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-gender-ico {
+    width: 0.78rem;
+    height: 0.78rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-swatch {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 7px;
+    padding: 0.08rem;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-title-preview,
+  body.guide-page:not(.guide-layout-mobile) .wiki-name-preview,
+  body.guide-page:not(.guide-layout-mobile) .ttl-look-head .wiki-name-preview {
+    font-size: 0.92rem;
+    line-height: 1.22;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-shadow: none;
+    -webkit-line-clamp: 2;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-detail-stats {
+    gap: 0.08rem 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-stat {
+    margin: 0 0.4rem 0 0;
+    padding: 0 0.4rem 0 0;
+    min-width: 0;
+    gap: 0;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-stat-label {
+    font-size: 0.48rem;
+    letter-spacing: 0.04em;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .ttl-stat-value {
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+
+  body.guide-page:not(.guide-layout-mobile) .guide-desk-share {
+    width: 26px;
+    height: 26px;
   }
 
   .guide-page .ttl-detail-top:not(.has-look):not(.has-look-colors) .ttl-zoom-hint {

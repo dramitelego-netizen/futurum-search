@@ -5357,9 +5357,9 @@ function itemInfoStackHtml(it, opt = {}) {
       ? highlightAchievementDescription(desc, opt.reqs || [], item.descriptionLinks)
       : renderWikiLinks(desc, item.descriptionLinks);
   const descLabel = isAch ? "Как получить" : "Описание";
-  const sections = [
+  // в узком превью: кратко сверху; характеристики / магазин / значки — под «Ещё»
+  const primary = [
     opt.beforeHtml || "",
-    characteristicsSectionHtml(item),
     sourceText
       ? infoSection("Где получить", sourceWhereBodyHtml(sourceText, item.sourceLinks, item), "ttl-info-source")
       : "",
@@ -5371,26 +5371,39 @@ function itemInfoStackHtml(it, opt = {}) {
         )
       : "",
     opt.reqsHtml || "",
-    !isAch && !opt.skipItemAchs ? renderItemAchievementsHtml(item) : "",
+  ]
+    .filter(Boolean)
+    .join("");
+  const extra = [
+    characteristicsSectionHtml(item),
     noteSectionsHtml(item, { hideVariants }),
     renderShopOffersHtml(shopOffers),
+    !isAch && !opt.skipItemAchs ? renderItemAchievementsHtml(item) : "",
     aliceExchangeHtml(item),
   ]
     .filter(Boolean)
     .join("");
+  const extraBlock = extra
+    ? `<input type="checkbox" class="ttl-info-more-check" id="ttlInfoMore" />
+    <label class="ttl-info-more-sum" for="ttlInfoMore">
+      <span class="ttl-info-more-open">Ещё сведения</span>
+      <span class="ttl-info-more-close">Свернуть</span>
+    </label>
+    <div class="ttl-info-extra">${extra}</div>`
+    : "";
 
   const wiki = opt.wikiUrl
     ? `<a class="ttl-wiki-link ttl-info-wiki" href="${escapeHtml(
         opt.wikiUrl
       )}" target="_blank" rel="noopener noreferrer">На вики Parapa →</a>`
     : "";
-  if (!sections && !wiki) {
+  if (!primary && !extra && !wiki) {
     return `<p class="ttl-info-empty">Откуда взять — не указано</p>`;
   }
-  const hint = !sections
+  const hint = !primary && !extra
     ? `<p class="ttl-info-empty">Откуда взять — не указано</p>`
     : "";
-  return `<div class="ttl-info">${hint}${sections}${wiki}</div>`;
+  return `<div class="ttl-info">${hint}${primary}${extraBlock}${wiki}</div>`;
 }
 
 /** Значки достижений, ошибочно попавшие в таблицы крыльев/транспорта на вики */
