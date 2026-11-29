@@ -2482,10 +2482,24 @@ function buildAchRequiresIndex() {
     // Явные ссылки с вики (itemId) — добивают то, что морфология текста пропускает
     for (const L of ach.descriptionLinks || []) {
       if (L.kind !== "item" || L.itemId == null || !L.section) continue;
+      const full =
+        L.section === "titles"
+          ? state.titles?.find((x) => Number(x.id) === Number(L.itemId))
+          : state.wiki?.find(
+              (x) => x.kind === L.section && Number(x.id) === Number(L.itemId)
+            );
+      if (full && isWeakerSameNameTwin(full)) continue;
       pushAchRequireLink(map, L.section, L.itemId, ach);
     }
     for (const L of ach.characteristicsLinks || []) {
       if (L.kind !== "item" || L.itemId == null || !L.section) continue;
+      const full =
+        L.section === "titles"
+          ? state.titles?.find((x) => Number(x.id) === Number(L.itemId))
+          : state.wiki?.find(
+              (x) => x.kind === L.section && Number(x.id) === Number(L.itemId)
+            );
+      if (full && isWeakerSameNameTwin(full)) continue;
       pushAchRequireLink(map, L.section, L.itemId, ach);
     }
   }
@@ -3112,6 +3126,23 @@ function highlightAchievementDescription(description, reqs, links) {
   return renderWikiLinks(description, links, collectAchHighlightRanges(description, reqs));
 }
 
+/** Дубль без hasAchievement, пока есть близнец с тем же именем и hasAchievement (как НЛО 822 vs 5219). */
+function isWeakerSameNameTwin(it) {
+  if (!it || it.hasAchievement) return false;
+  const sec = itemSectionOf(it);
+  const nk = morphReqText(it.name);
+  if (!nk) return false;
+  const pool = sec === "titles" ? state.titles || [] : state.wiki || [];
+  return pool.some(
+    (x) =>
+      x &&
+      itemSectionOf(x) === sec &&
+      Number(x.id) !== Number(it.id) &&
+      Boolean(x.hasAchievement) &&
+      morphReqText(x.name) === nk
+  );
+}
+
 /** Добавить в reqs то, что вики уже связала через descriptionLinks, а текст не поймал. */
 function mergeAchDescriptionLinkReqs(reqs, achItem) {
   const list = Array.isArray(reqs) ? [...reqs] : [];
@@ -3134,7 +3165,7 @@ function mergeAchDescriptionLinkReqs(reqs, achItem) {
         : state.wiki?.find(
             (x) => x.kind === L.section && Number(x.id) === Number(L.itemId)
           );
-    if (!full) continue;
+    if (!full || isWeakerSameNameTwin(full)) continue;
     seen.add(key);
     const kindLabel =
       L.section === "titles"

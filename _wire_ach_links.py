@@ -98,14 +98,22 @@ def main() -> int:
                 log.append(f"{name}: рояль other→item x{n}")
 
         elif name == "Крылья владыки севера":
+            # только wings:497 (hasAchievement); дубль 5243 — без значка
+            links[:] = [
+                L
+                for L in links
+                if not (
+                    L.get("kind") == "item"
+                    and L.get("section") == "wings"
+                    and L.get("itemId") == 5243
+                )
+            ]
             n = upgrade_other(links, "повелител", "wings", 497)
             n += upgrade_other(links, "Крылья повелителя", "wings", 497)
             if n:
                 log.append(f"{name}: wings other→item 497 x{n}")
             if add_item(links, "wings", 497, "Крылья повелителя ветров"):
                 added.append("wings:497")
-            if add_item(links, "wings", 5243, "Крылья повелителя ветров"):
-                added.append("wings:5243")
 
         elif name == "Мне бы в небо":
             # нужен только НЛО с note/hasAchievement (5219), не дубль 822
