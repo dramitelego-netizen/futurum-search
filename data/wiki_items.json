@@ -5062,18 +5062,11 @@
           "itemId": 757
         },
         {
-          "text": "НЛО",
-          "href": "https://parapa.ru/wiki/index.php/%D0%9D%D0%9B%D0%9E_2",
-          "title": "НЛО 2",
-          "kind": "item",
-          "section": "transport",
-          "itemId": 822
-        },
-        {
           "kind": "item",
           "section": "transport",
           "itemId": 5219,
-          "text": "НЛО"
+          "text": "НЛО",
+          "title": "НЛО"
         }
       ],
       "id": 332,

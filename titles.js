@@ -2368,8 +2368,10 @@ function buildReqCatalog() {
       imageUrl: it.imageUrl || "",
       series: seriesKeyFromName(it.name),
       kid: isKidGuideItem(it),
+      hasAchievement: Boolean(it.hasAchievement),
     };
-    pushAlias(it.name, entry, 8);
+    // дубли имён (два «НЛО»): вариант со значком важнее при матче
+    pushAlias(it.name, entry, 8 + (entry.hasAchievement ? 15 : 0));
     const stripped = stripReqParens(it.name);
     if (stripped && stripped !== it.name) pushAlias(stripped, entry, 4);
     // вики достижения «Версия 2.0» пишет «край света», титул в каталоге — «край земли»
@@ -2680,7 +2682,8 @@ function findAchievementRequires(description, selfName = "") {
       contextKindBoost(hay, pos, aliasObj.entry.section) +
       aliasObj.len;
     if (blocked) {
-      // тот же стемм уже занят — оставляем близнеца (НЛО и НЛО 2), чужой предмет нет
+      // близнец только если имя реально другое («НЛО» vs «НЛО 2»),
+      // а не два одинаковых «НЛО» (822 и 5219) — иначе оба висят на значке
       const sibling = hits.some(
         (h) => h.pos === pos && h.alias === aliasObj.alias && h.entry.section === aliasObj.entry.section
       );
@@ -2694,6 +2697,14 @@ function findAchievementRequires(description, selfName = "") {
         )
       )
         return false;
+      const newName = morphReqText(aliasObj.entry.name);
+      const twinDiffers = hits.some(
+        (h) =>
+          h.pos === pos &&
+          h.entry.section === aliasObj.entry.section &&
+          morphReqText(h.entry.name) !== newName
+      );
+      if (!twinDiffers) return false;
       hits.push({ score, entry: aliasObj.entry, alias: aliasObj.alias, pos });
       return true;
     }
@@ -2812,6 +2823,24 @@ function findAchievementRequires(description, selfName = "") {
     if (!g.seen.has(ik)) {
       g.seen.add(ik);
       g.items.push(e);
+    }
+  }
+
+  // два предмета с одним именем в одной серии (НЛО×2) — оставить вариант со значком
+  for (const g of groups.values()) {
+    const byName = new Map();
+    for (const e of g.items) {
+      const nk = morphReqText(e.name);
+      const prev = byName.get(nk);
+      if (!prev) {
+        byName.set(nk, e);
+        continue;
+      }
+      if (e.hasAchievement && !prev.hasAchievement) byName.set(nk, e);
+    }
+    if (byName.size !== g.items.length) {
+      g.items = [...byName.values()];
+      g.seen = new Set(g.items.map((e) => e.id));
     }
   }
 
