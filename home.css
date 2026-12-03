@@ -453,12 +453,20 @@ body.is-portal-dive .atmosphere {
     align-items: stretch;
   }
 
-  .home-gate {
+  /* высота колонки — только у магазина и всей колонки гида; мини внутри делят её пополам */
+  .home-gates > .home-gate,
+  .home-titles-col {
     aspect-ratio: auto;
     height: 100%;
     min-height: min(52dvh, 380px);
     border-radius: 16px;
-    /* крупная зона нажатия */
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .home-gate-mini {
+    min-height: 0;
+    height: 100%;
+    border-radius: 14px;
     -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
@@ -508,7 +516,8 @@ body.is-portal-dive .atmosphere {
     min-height: min(54dvh, 360px);
   }
 
-  .home-gate {
+  .home-gates > .home-gate,
+  .home-titles-col {
     min-height: min(48dvh, 340px);
   }
 
@@ -653,15 +662,19 @@ body.is-portal-dive .atmosphere {
 
 /* Одно видео-коридор на обе плитки: сверху / снизу, зазор = вырезанная середина */
 .home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media img,
-.home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media video {
+.home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media video,
+.home-titles-col.is-library-split .home-gate-mini-pc .home-gate-anim-loop {
   object-fit: cover;
   object-position: center top;
+  transform: none;
 }
 
 .home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media img,
-.home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media video {
+.home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media video,
+.home-titles-col.is-library-split .home-gate-mini-mob .home-gate-anim-loop {
   object-fit: cover;
   object-position: center bottom;
+  transform: none;
 }
 
 @media (max-width: 560px) {
