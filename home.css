@@ -651,6 +651,19 @@ body.is-portal-dive .atmosphere {
   object-position: center;
 }
 
+/* Одно видео-коридор на обе плитки: сверху / снизу, зазор = вырезанная середина */
+.home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media img,
+.home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media video {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media img,
+.home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media video {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
 @media (max-width: 560px) {
   .home-titles-col {
     gap: 0.45rem;

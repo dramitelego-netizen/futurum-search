@@ -199,5 +199,31 @@
     };
 
     document.querySelectorAll(".home-gate").forEach(bindGateAnim);
+
+    /* Две плитки гида = одно пространство: держим таймкод в синхроне */
+    const splitCol = document.querySelector(".home-titles-col.is-library-split");
+    if (splitCol) {
+      const liveOf = (gate) =>
+        gate?.querySelector(".home-gate-anim-loop.is-live") ||
+        gate?.querySelector(".home-gate-anim-loop");
+      const pcGate = splitCol.querySelector(".home-gate-mini-pc");
+      const mobGate = splitCol.querySelector(".home-gate-mini-mob");
+      const syncPair = () => {
+        const a = liveOf(pcGate);
+        const b = liveOf(mobGate);
+        if (!a || !b) return;
+        const ta = a.currentTime || 0;
+        const tb = b.currentTime || 0;
+        if (Math.abs(ta - tb) > 0.12) {
+          try {
+            if (ta >= tb) b.currentTime = ta;
+            else a.currentTime = tb;
+          } catch {
+            /* ignore */
+          }
+        }
+      };
+      window.setInterval(syncPair, 400);
+    }
   })();
 })();
