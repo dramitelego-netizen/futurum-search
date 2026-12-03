@@ -2468,6 +2468,23 @@ function linkItemsFromBadgeNotes(map, achs) {
 }
 
 /** Индекс: какой предмет нужен для каких достижений (для карточки предмета и списка) */
+/** Дубль без hasAchievement, пока есть близнец с тем же именем и hasAchievement (как НЛО 822 vs 5219). */
+function isWeakerSameNameTwin(it) {
+  if (!it || it.hasAchievement) return false;
+  const sec = itemSectionOf(it);
+  const nk = morphReqText(it.name);
+  if (!nk) return false;
+  const pool = sec === "titles" ? state.titles || [] : state.wiki || [];
+  return pool.some(
+    (x) =>
+      x &&
+      itemSectionOf(x) === sec &&
+      Number(x.id) !== Number(it.id) &&
+      Boolean(x.hasAchievement) &&
+      morphReqText(x.name) === nk
+  );
+}
+
 function buildAchRequiresIndex() {
   if (!reqCatalog) buildReqCatalog();
   const map = new Map();
@@ -3124,23 +3141,6 @@ function collectAchHighlightRanges(description, reqs) {
 
 function highlightAchievementDescription(description, reqs, links) {
   return renderWikiLinks(description, links, collectAchHighlightRanges(description, reqs));
-}
-
-/** Дубль без hasAchievement, пока есть близнец с тем же именем и hasAchievement (как НЛО 822 vs 5219). */
-function isWeakerSameNameTwin(it) {
-  if (!it || it.hasAchievement) return false;
-  const sec = itemSectionOf(it);
-  const nk = morphReqText(it.name);
-  if (!nk) return false;
-  const pool = sec === "titles" ? state.titles || [] : state.wiki || [];
-  return pool.some(
-    (x) =>
-      x &&
-      itemSectionOf(x) === sec &&
-      Number(x.id) !== Number(it.id) &&
-      Boolean(x.hasAchievement) &&
-      morphReqText(x.name) === nk
-  );
 }
 
 /** Добавить в reqs то, что вики уже связала через descriptionLinks, а текст не поймал. */

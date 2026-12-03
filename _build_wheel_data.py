@@ -72,12 +72,15 @@ badge_ids = {}
 
 
 def add(name, thumb, kind="", score=0, item_id=None):
-    if not name or not thumb:
+    # thumb может быть пустым (титул без локальной картинки) — всё равно нужен guideId
+    if not name:
+        return
+    if not thumb and item_id is None:
         return
     k = norm(name)
     row = {
         "name": name,
-        "thumb": thumb,
+        "thumb": thumb or "",
         "kind": kind or "",
         "_score": score,
         "id": int(item_id) if item_id is not None else None,
@@ -96,6 +99,8 @@ for it in wiki.get("items") or []:
     thumb = local_image_field(it.get("image"), it.get("imageUrl"))
     kind = it.get("kind") or ""
     score = 80 if kind == "achievements" else 50
+    if it.get("hasAchievement"):
+        score += 25
     add(it.get("name"), thumb, kind, score, it.get("id"))
     if kind == "achievements" and it.get("id") is not None:
         badge_ids[norm(it.get("name"))] = int(it["id"])
@@ -121,6 +126,36 @@ OVERRIDES = {
     norm("Желтый краситель для туфельки"): "data/guide_img/wheel_dye_shoe_yellow.webp",
     norm("Розовый краситель для туфельки"): "data/guide_img/wheel_dye_shoe_pink.webp",
     norm("Лазурный ковер-самолет"): "data/guide_img/1278BD41.webp",
+    norm('Белый джип "Рейнджер"'): "data/guide_img/F6e691cd7474.webp",
+}
+
+# Имена с колеса → каноническое имя в гиде (для guideSection/guideId)
+NAME_ALIASES = {
+    norm("Алый лотос"): norm("Лотос"),
+    norm("Лазурный ковер-самолет"): norm("Ковер-самолет"),
+    norm('Белый джип "Рейнджер"'): norm('Джип "Рейнджер"'),
+    norm("Джип Рейнджер"): norm('Джип "Рейнджер"'),
+    norm("За тобой на край света v2.0"): norm("За тобой на край земли v2.0"),
+    norm("Крылья темного духа"): norm("Крылья светлого и темного духа"),
+    norm("Крылья светлого духа"): norm("Крылья светлого и темного духа"),
+    norm("Крылья Великой Лирианы"): norm("Крылья Лирианы"),
+    norm('Белые крылья "Джульетты"'): norm('Крылья "Ромео" / "Джульетта"'),
+    norm('Белые крылья "Ромео"'): norm('Крылья "Ромео" / "Джульетта"'),
+    norm("Крылья посланника тьмы"): norm("Крылья посланника света/тьмы"),
+    norm("Крылья посланника света"): norm("Крылья посланника света/тьмы"),
+    norm("Болид Luxury"): norm('Болид "Luxury"'),
+    norm("НЛО 2"): norm("НЛО"),  # resolved further to hasAchievement twin
+    norm("Розовая краска Бовуар"): norm('Трюмо "Бовуар"'),
+    norm("Белая краска Бовуар"): norm('Трюмо "Бовуар"'),
+    norm("Голубая краска Бовуар"): norm('Трюмо "Бовуар"'),
+    norm("Желтая краска Бовуар"): norm('Трюмо "Бовуар"'),
+    norm("Титул эксклюзивной серии"): norm("Эксклюзивная серия"),
+}
+
+# редкие случаи: вести на карточку значка (отдельного титула в каталоге нет)
+BADGE_AS_GUIDE = {
+    norm("Титул эксклюзивной серии"),
+    norm("Эксклюзивная серия"),
 }
 
 
@@ -132,6 +167,39 @@ def _thumb_ok(thumb):
     return True
 
 
+GUIDE_KINDS = {
+    "titles",
+    "achievements",
+    "wings",
+    "pets",
+    "transport",
+    "accessories",
+    "hairstyles",
+    "interactive",
+    "wands",
+    "backpacks",
+    "umbrellas",
+    "balloons",
+    "hand_decor",
+    "toys",
+    "shoes",
+    "kids_masks",
+    "bouquets",
+    "bows",
+    "amusements",
+    "forms",
+    "gems",
+    "emotes",
+    "card_bg",
+    "show_bg",
+    "card_frame",
+    "stickers",
+    "chat_bubbles",
+    "event_clothes",
+    "kids_clothes",
+}
+
+
 def _pick_candidate(cands, for_badge=False):
     if not cands:
         return None
@@ -141,8 +209,17 @@ def _pick_candidate(cands, for_badge=False):
     def rank(c):
         kind = c.get("kind") or ""
         is_ach = kind == "achievements"
-        # значок → картинка достижения; предмет → не значок (трон ≠ бейдж)
-        kind_rank = (0 if is_ach else 1) if for_badge else (1 if is_ach else 0)
+        is_guide = kind in GUIDE_KINDS
+        # значок → картинка достижения; предмет → гид важнее магазина
+        if for_badge:
+            kind_rank = 0 if is_ach else 1
+        else:
+            if is_ach:
+                kind_rank = 2
+            elif is_guide:
+                kind_rank = 0
+            else:
+                kind_rank = 1  # shop / unknown
         return (kind_rank, -int(c.get("_score") or 0))
 
     pool.sort(key=rank)
@@ -151,20 +228,67 @@ def _pick_candidate(cands, for_badge=False):
 
 def find_entry(name, for_badge=False):
     k = norm(name)
-    if not for_badge and k in OVERRIDES and (root / OVERRIDES[k]).exists():
-        return {"name": name, "thumb": OVERRIDES[k], "kind": "", "id": None}
-    if k in index:
-        pick = _pick_candidate(index[k], for_badge=for_badge)
+    alias_k = NAME_ALIASES.get(k)
+    if k in BADGE_AS_GUIDE or (alias_k in BADGE_AS_GUIDE if alias_k else False):
+        bid = badge_ids.get(norm("Эксклюзивная серия"))
+        if bid is not None:
+            for c in index.get(norm("Эксклюзивная серия")) or []:
+                if c.get("kind") == "achievements":
+                    return {
+                        "name": "Эксклюзивная серия",
+                        "thumb": c.get("thumb") or "",
+                        "kind": "achievements",
+                        "id": bid,
+                    }
+            return {"name": "Эксклюзивная серия", "thumb": "", "kind": "achievements", "id": bid}
+    keys_try = [k]
+    if alias_k and alias_k != k:
+        keys_try.append(alias_k)
+
+    def pick_from_key(key):
+        if key not in index:
+            return None
+        pick = _pick_candidate(index[key], for_badge=for_badge)
         if pick and (for_badge or (pick.get("kind") or "") != "achievements"):
+            # для одинаковых имён (НЛО×2) предпочитаем hasAchievement — индекс уже с score
             return pick
         if for_badge and pick:
             return pick
+        return None
+
+    best = None
+    for key in keys_try:
+        pick = pick_from_key(key)
+        if not pick:
+            continue
+        kind = pick.get("kind") or ""
+        # магазинный омоним («Лазурный ковер…» в mall) не должен бить гид
+        if kind in GUIDE_KINDS and kind != "achievements":
+            best = pick
+            break
+        if best is None and kind != "achievements":
+            best = pick
+    if best:
+        if not for_badge and k in OVERRIDES and (root / OVERRIDES[k]).exists():
+            out = dict(best)
+            out["thumb"] = OVERRIDES[k]
+            return out
+        return best
+
+    # НЛО: явный prefer hasAchievement twin if several
+    if alias_k == norm("НЛО") or k == norm("НЛО") or k == norm("НЛО 2"):
+        cands = [c for c in (index.get(norm("НЛО")) or []) if (c.get("kind") or "") == "transport"]
+        if cands:
+            # id 5219 — вариант со значком
+            prefer = next((c for c in cands if c.get("id") == 5219), None) or cands[0]
+            return prefer
+
     # нечёткий хвост: длинные совпадения важнее; для предметов не цепляем значки
     fuzzy = []
     for key, vals in index.items():
         if not k or not key:
             continue
-        if not (k in key or key in k):
+        if not (k in key or key in k or (alias_k and (alias_k in key or key in alias_k))):
             continue
         # «краска бовуар» не должна взять значок «бовуар» только из-за подстроки
         if not for_badge:
@@ -180,6 +304,10 @@ def find_entry(name, for_badge=False):
     fuzzy.sort(key=lambda t: -t[0])
     pick = _pick_candidate([v for _, v in fuzzy], for_badge=for_badge)
     if pick:
+        if not for_badge and k in OVERRIDES and (root / OVERRIDES[k]).exists():
+            out = dict(pick)
+            out["thumb"] = OVERRIDES[k]
+            return out
         return pick
     if k in OVERRIDES and (root / OVERRIDES[k]).exists():
         return {"name": name, "thumb": OVERRIDES[k], "kind": "", "id": None}
@@ -310,9 +438,9 @@ for entry in report:
         wn = (it.get("wheel_names") or [""])[0]
         ent = find_entry(it.get("name")) or find_entry(wn)
         it["thumb"] = (ent or {}).get("thumb") or find_thumb(it.get("name")) or find_thumb(wn)
-        if ent and ent.get("kind") and ent["kind"] != "achievements":
+        if ent and ent.get("kind") in GUIDE_KINDS and ent["kind"] != "achievements":
             it["guideSection"] = ent["kind"]
-            if ent.get("id"):
+            if ent.get("id") is not None:
                 it["guideId"] = ent["id"]
 
 # проставить badges на ACH_ITEMS
@@ -420,10 +548,12 @@ for ach in cat.get("achievements") or []:
     for n in names:
         ent = find_entry(n)
         row_it = {"name": n, "thumb": (ent or {}).get("thumb") or find_thumb(n)}
-        if ent and ent.get("kind") and ent["kind"] != "achievements":
-            row_it["guideSection"] = ent["kind"]
-            if ent.get("id"):
-                row_it["guideId"] = ent["id"]
+        if ent and ent.get("kind") in GUIDE_KINDS:
+            allow_ach = ent["kind"] != "achievements" or norm(n) in BADGE_AS_GUIDE
+            if allow_ach:
+                row_it["guideSection"] = ent["kind"]
+                if ent.get("id") is not None:
+                    row_it["guideId"] = ent["id"]
         items_out.append(row_it)
     row = {
         "badge": badge,

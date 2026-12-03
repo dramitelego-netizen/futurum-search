@@ -1,0 +1,161 @@
+{
+  "wiki_count": 4440,
+  "titles_count": 1065,
+  "shop_count": 444,
+  "mixed_twins": 7,
+  "wheel": {
+    "ambiguous": 0,
+    "uncertain": 0,
+    "no_guide": 0,
+    "bad_guide": 0,
+    "samples": []
+  },
+  "counts": {
+    "P2": 13
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "area": "guide",
+      "code": "stub_cloak",
+      "msg": "stub cloak 5453 Плащ чародейки (wiki page empty — no portrait)",
+      "kind": "accessories",
+      "id": 5453,
+      "name": "Плащ чародейки"
+    },
+    {
+      "priority": "P2",
+      "area": "guide",
+      "code": "stub_cloak",
+      "msg": "stub cloak 5454 Плащ чародея (wiki page empty — no portrait)",
+      "kind": "accessories",
+      "id": 5454,
+      "name": "Плащ чародея"
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "wings 'крылья повелителя ветров' good=[497] weak=[5243] (matcher keeps hasAchievement)",
+      "kind": "wings",
+      "name": "крылья повелителя ветров",
+      "good": [
+        497
+      ],
+      "weak": [
+        5243
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'волшебная метла' good=[752] weak=[5221] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "волшебная метла",
+      "good": [
+        752
+      ],
+      "weak": [
+        5221
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'квадрокоптер' good=[781] weak=[5224] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "квадрокоптер",
+      "good": [
+        781
+      ],
+      "weak": [
+        5224
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'нло' good=[5219] weak=[822] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "нло",
+      "good": [
+        5219
+      ],
+      "weak": [
+        822
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'северный олень' good=[865] weak=[5234] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "северный олень",
+      "good": [
+        865
+      ],
+      "weak": [
+        5234
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'спорткар торнадо' good=[878] weak=[5235] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "спорткар торнадо",
+      "good": [
+        878
+      ],
+      "weak": [
+        5235
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "twins",
+      "code": "mixed_hasAchievement",
+      "msg": "transport 'танк-амфибия' good=[886] weak=[5236] (matcher keeps hasAchievement)",
+      "kind": "transport",
+      "name": "танк-амфибия",
+      "good": [
+        886
+      ],
+      "weak": [
+        5236
+      ]
+    },
+    {
+      "priority": "P2",
+      "area": "shop",
+      "code": "unavailable_count",
+      "msg": "120 shop items marked unavailable",
+      "count": 120
+    },
+    {
+      "priority": "P2",
+      "area": "alice",
+      "code": "tagged_count",
+      "msg": "529 wiki items mention Алиса in text fields",
+      "count": 529
+    },
+    {
+      "priority": "P2",
+      "area": "alice",
+      "code": "meta_present",
+      "msg": "wiki_items.aliceExchange meta present"
+    },
+    {
+      "priority": "P2",
+      "area": "shop",
+      "code": "duplicate_names",
+      "msg": "1 duplicate shop names",
+      "count": 1
+    }
+  ]
+}
