@@ -548,9 +548,10 @@ body.is-portal-dive .atmosphere {
 
 /* справа: две отдельные карточки — ПК сверху, мобилка снизу */
 .home-titles-col {
+  --lib-gap: clamp(0.55rem, 2vw, 0.85rem);
   display: grid;
   grid-template-rows: 1fr 1fr;
-  gap: clamp(0.55rem, 2vw, 0.85rem);
+  gap: var(--lib-gap);
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -660,26 +661,46 @@ body.is-portal-dive .atmosphere {
   object-position: center;
 }
 
-/* Одно видео-коридор на обе плитки: сверху / снизу, зазор = вырезанная середина */
+/*
+  Одно пространство на обе плитки: видео высотой = вся колонка (2 плитки + зазор).
+  ПК — окно сверху, телефон — окно снизу; зазор вырезает середину кадра.
+  Так сплит виден и на высоких мобильных плитках, где object-position top/bottom почти совпадают.
+*/
+.home-titles-col.is-library-split .home-gate-mini .home-gate-media {
+  overflow: hidden;
+}
+
+.home-titles-col.is-library-split .home-gate-mini .home-gate-media img,
+.home-titles-col.is-library-split .home-gate-mini .home-gate-media video,
+.home-titles-col.is-library-split .home-gate-mini .home-gate-anim-loop {
+  inset: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: calc(200% + var(--lib-gap));
+  object-fit: cover;
+  object-position: center center;
+  transform: none;
+}
+
 .home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media img,
 .home-titles-col.is-library-split .home-gate-mini-pc .home-gate-media video,
 .home-titles-col.is-library-split .home-gate-mini-pc .home-gate-anim-loop {
-  object-fit: cover;
-  object-position: center top;
-  transform: none;
+  top: 0;
+  bottom: auto;
 }
 
 .home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media img,
 .home-titles-col.is-library-split .home-gate-mini-mob .home-gate-media video,
 .home-titles-col.is-library-split .home-gate-mini-mob .home-gate-anim-loop {
-  object-fit: cover;
-  object-position: center bottom;
-  transform: none;
+  top: auto;
+  bottom: 0;
 }
 
 @media (max-width: 560px) {
   .home-titles-col {
-    gap: 0.45rem;
+    --lib-gap: 0.45rem;
+    gap: var(--lib-gap);
   }
 
   .home-gate-device {
